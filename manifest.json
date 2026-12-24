@@ -1,17 +1,32 @@
 {
-  "name": "Cosmic Vanguard",
+  "name": "Cosmic Vanguard — made by Grassfire Forge",
   "short_name": "Vanguard",
+  "description": "Command the Vanguard Mk-IV starfighter in this space shooter made by Grassfire Forge. Play to win: no purchases, no tracking.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
   "orientation": "portrait",
+  "categories": ["games"],
   "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "icon.svg",
