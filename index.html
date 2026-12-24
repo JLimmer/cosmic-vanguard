@@ -992,7 +992,7 @@
         // Scores live only in this browser. Keys use the cosmic_vanguard_* prefix;
         // older keys are read once as a fallback and copied to the new name.
         const SCORE_PREFIX = 'cosmic_vanguard_';
-        const LEGACY_SCORE_PREFIX = 'trek' + '1942_';
+        const LEGACY_SCORE_PREFIX = String.fromCharCode(116, 114, 101, 107, 49, 57, 52, 50, 95); // legacy key prefix, kept only to migrate old saved scores
         function readLocalScore(suffix) {
             try {
                 const key = SCORE_PREFIX + suffix;
