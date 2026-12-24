@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
+    <meta name="referrer" content="no-referrer">
     
     <!-- PWA & Mobile Settings -->
     <title>Cosmic Vanguard — made by Grassfire Forge</title>
@@ -21,7 +23,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     
     <!-- Apple Touch Icon (iOS Home Screen) - MUST be PNG -->
-    <link rel="apple-touch-icon" href="./icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 
     <style>
         body {
@@ -291,7 +293,7 @@
             transition: width 0.2s;
         }
         
-        /* Comms Panel (Gemini) */
+        /* Comms Panel */
         #comms-panel {
             position: absolute;
             top: 140px;
@@ -360,6 +362,23 @@
             text-align: center;
         }
         
+        /* How to Play: scrollable on short screens; auto margins centre the content when it fits
+           and collapse when it overflows, so the heading is never pushed above the top edge. */
+        #instructions-screen {
+            overflow-y: auto;
+            overflow-x: hidden;
+            justify-content: flex-start;
+            align-items: center;
+            box-sizing: border-box;
+            padding: max(16px, env(safe-area-inset-top, 0px)) 0 max(16px, env(safe-area-inset-bottom, 0px));
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+        }
+        #instructions-screen > * { flex-shrink: 0; }
+        #instructions-screen::before, #instructions-screen::after { content: ""; margin: auto; flex: 0 0 0px; }
+        #instructions-screen #close-instructions-btn { flex-shrink: 0; }
+
         /* Instructions Content */
         .instructions-content {
             color: #ccc;
@@ -433,7 +452,7 @@
             cursor: not-allowed;
         }
         
-        #current-latinum {
+        #current-credits {
             color: #ffcc00;
             font-size: 24px;
             margin-bottom: 20px;
@@ -735,7 +754,7 @@
                  <div id="highscore-display" style="color: #888; font-size: 12px;">High: 0</div>
             </div>
             <div class="hud-row" style="justify-content: space-between; margin-top: 5px; padding: 0 5px;">
-                <div id="latinum-display" style="color: #ffcc00; font-weight: bold;">Credits: 0</div>
+                <div id="credits-display" style="color: #ffcc00; font-weight: bold;">Credits: 0</div>
                 <!-- UPDATED: Shield Display (Numerical) -->
                 <div id="health-display">Shields: 100/100</div>
             </div>
@@ -800,8 +819,8 @@
     </div>
     
     <!-- Instructions Screen -->
-    <div id="instructions-screen">
-        <div id="instructions-title">How to Play</div>
+    <div id="instructions-screen" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
+        <div id="instructions-title" tabindex="-1">How to Play</div>
         <div class="instructions-content">
             <ul>
                 <li><strong>CONTROLS:</strong> Touch &amp; drag anywhere on screen to steer (movement is relative to your finger), move the mouse to steer, or fly with the Arrow keys or WASD. Press P or Space to pause.</li>
@@ -816,7 +835,7 @@
     </div>
     
     <!-- Database Screen -->
-    <div id="database-screen">
+    <div id="database-screen" role="dialog" aria-modal="true" aria-labelledby="database-title">
         <div id="database-title">Ship Hangar &amp; Database</div>
         <div class="database-grid" id="database-grid">
             <!-- Items populated by JS -->
@@ -827,7 +846,7 @@
     <!-- Upgrade Screen -->
     <div id="upgrade-screen">
         <div id="upgrade-title">Ship Fabricator</div>
-        <div id="current-latinum">Credits: 0</div>
+        <div id="current-credits">Credits: 0</div>
         <div class="upgrade-grid">
             <div class="upgrade-card">
                 <!-- UPDATED: Name and Description -->
@@ -972,7 +991,7 @@
 
         // --- Comms / After Action Report (AI disabled) ---
         // This game is hosted as a static site (GitHub Pages), so there is no server
-        // that could hold an API key safely. The Gemini calls that generated boss
+        // that could hold an API key safely. The online AI calls that generated boss
         // taunts and the post-game review have been removed; built-in lines are used
         // instead. Never put an API key in client-side code.
 
@@ -1029,7 +1048,7 @@
             document.getElementById('score-hard').innerText = hard;
         }
 
-        // Built-in boss taunts (previously generated by Gemini)
+        // Built-in boss taunts (no online service)
         const bossTaunts = [
             "I will destroy you, Captain!",
             "Your fleet is no match for me, Captain!",
@@ -1037,19 +1056,19 @@
             "Turn back while you still can, Captain!"
         ];
 
-        async function getGeminiTaunt(bossName) {
+        async function getBossTaunt(bossName) {
             const taunt = bossTaunts[Math.floor(Math.random() * bossTaunts.length)];
             showComms(bossName, taunt);
         }
 
-        // After Action Report: built-in command review (previously generated by Gemini)
+        // After Action Report: built-in command review (no online service)
         const commandReviews = [
             "Mission failed. Learn from it and get back out there.",
             "Not your best run. Tighten your aim and try again.",
             "The fleet expected more. Show us next time."
         ];
 
-        async function getGeminiReport(score, difficulty) {
+        async function showCommandReview(score, difficulty) {
             const container = document.getElementById('aar-container');
             if (!container) return;
             const review = commandReviews[Math.floor(Math.random() * commandReviews.length)];
@@ -1450,11 +1469,11 @@
         const instructionsScreen = document.getElementById('instructions-screen');
         
         instructionsBtn.addEventListener('click', () => {
-            instructionsScreen.style.display = 'flex';
+            openTitleDialog(instructionsScreen, instructionsBtn, document.getElementById('instructions-title'));
         });
         
         closeInstructionsBtn.addEventListener('click', () => {
-            instructionsScreen.style.display = 'none';
+            closeTitleDialog(instructionsScreen, instructionsBtn);
         });
         
         // --- Database Logic ---
@@ -1563,11 +1582,11 @@
 
         databaseBtn.addEventListener('click', () => {
             generateDatabase();
-            databaseScreen.style.display = 'flex';
+            openTitleDialog(databaseScreen, databaseBtn, closeDatabaseBtn);
         });
         
         closeDatabaseBtn.addEventListener('click', () => {
-            databaseScreen.style.display = 'none';
+            closeTitleDialog(databaseScreen, document.getElementById('nav-hangar'));
         });
         
         // --- Upgrade UI Logic ---
@@ -1616,12 +1635,12 @@
                 }
                 
                 updateUpgradeUI();
-                document.getElementById('latinum-display').innerText = `Credits: ${player.coins}`;
+                document.getElementById('credits-display').innerText = `Credits: ${player.coins}`;
             }
         }
         
         function updateUpgradeUI() {
-            document.getElementById('current-latinum').innerText = `Credits: ${player.coins}`;
+            document.getElementById('current-credits').innerText = `Credits: ${player.coins}`;
             const btns = document.querySelectorAll('.upgrade-buy-btn');
             btns.forEach(btn => {
                 const cost = parseInt(btn.getAttribute('onclick').split(',')[1]);
@@ -2706,7 +2725,7 @@
                 document.getElementById('boss-hud').style.display = 'flex';
                 document.getElementById('boss-name').innerText = "WARNING: " + name;
                 
-                getGeminiTaunt(name);
+                getBossTaunt(name);
                 
                 if (name === "Warlord Varlis") {
                     activateBonusLevel();
@@ -2896,7 +2915,7 @@
                     c.active = false;
                     SoundManager.coin();
                     player.coins++;
-                    document.getElementById('latinum-display').innerText = `Credits: ${player.coins}`;
+                    document.getElementById('credits-display').innerText = `Credits: ${player.coins}`;
                 }
             });
         }
@@ -2988,7 +3007,7 @@
             
             updateUltimateUI();
             document.getElementById('score-display').innerText = `Score: 0`;
-            document.getElementById('latinum-display').innerText = `Credits: 0`;
+            document.getElementById('credits-display').innerText = `Credits: 0`;
             updateHealth();
             updateTimersUI();
             
@@ -3071,8 +3090,8 @@
             document.getElementById('final-score').innerText = `Final Score: ${score}`;
             document.getElementById('best-score').innerText = `${currentSettings.label} Record: ${currentHigh}`;
 
-            // Trigger Gemini Report
-            getGeminiReport(score, currentSettings.label);
+            // Show the built-in command review
+            showCommandReview(score, currentSettings.label);
         }
 
         // --- GAME LOOP ---
@@ -3257,18 +3276,34 @@
         // --- Title navigation: Ship Hangar, About & Credits ---
         document.getElementById('nav-hangar').addEventListener('click', () => {
             generateDatabase();
-            databaseScreen.style.display = 'flex';
-            document.getElementById('close-database-btn').focus();
+            openTitleDialog(databaseScreen, document.getElementById('nav-hangar'), document.getElementById('close-database-btn'));
         });
         const aboutScreen = document.getElementById('about-screen');
         document.getElementById('nav-about').addEventListener('click', () => {
-            aboutScreen.style.display = 'flex';
-            document.getElementById('close-about-btn').focus();
+            openTitleDialog(aboutScreen, document.getElementById('nav-about'), document.getElementById('close-about-btn'));
         });
         document.getElementById('close-about-btn').addEventListener('click', () => {
-            aboutScreen.style.display = 'none';
-            document.getElementById('nav-about').focus();
+            closeTitleDialog(aboutScreen, document.getElementById('nav-about'));
         });
+
+        // Title-screen dialogs (Ship Hangar, How to Play, About & Credits):
+        // open at the top, move focus inside, and return focus to the button that opened them.
+        const titleDialogTriggers = new Map();
+        function openTitleDialog(screen, trigger, focusTarget) {
+            titleDialogTriggers.set(screen, trigger || document.activeElement);
+            screen.style.display = 'flex';
+            screen.scrollTop = 0;
+            screen.querySelectorAll('*').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; });
+            if (focusTarget) focusTarget.focus({ preventScroll: true });
+            screen.scrollTop = 0;
+        }
+        function closeTitleDialog(screen, fallback) {
+            screen.style.display = 'none';
+            const trigger = titleDialogTriggers.get(screen) || fallback;
+            titleDialogTriggers.delete(screen);
+            if (trigger && typeof trigger.focus === 'function' && trigger.offsetParent !== null) trigger.focus({ preventScroll: true });
+            else if (fallback) fallback.focus({ preventScroll: true });
+        }
         document.getElementById('reset-scores-btn').addEventListener('click', () => {
             resetLocalScores();
             document.getElementById('reset-status').innerText = 'Local scores have been reset.';
@@ -3293,9 +3328,9 @@
             const tag = (e.target && e.target.tagName) || '';
             const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
             if (key === 'Escape') {
-                if (aboutScreen.style.display === 'flex') { aboutScreen.style.display = 'none'; return; }
-                if (instructionsScreen.style.display === 'flex') { instructionsScreen.style.display = 'none'; return; }
-                if (databaseScreen.style.display === 'flex') { databaseScreen.style.display = 'none'; return; }
+                if (aboutScreen.style.display === 'flex') { closeTitleDialog(aboutScreen, document.getElementById('nav-about')); return; }
+                if (instructionsScreen.style.display === 'flex') { closeTitleDialog(instructionsScreen, instructionsBtn); return; }
+                if (databaseScreen.style.display === 'flex') { closeTitleDialog(databaseScreen, document.getElementById('nav-hangar')); return; }
             }
             if ((key === 'p' || key === ' ' || key === 'Spacebar') && !(tag === 'BUTTON' || tag === 'A') ) {
                 if (gameState === 'PLAYING' || gameState === 'PAUSED') { e.preventDefault(); togglePauseKeyboard(); }
