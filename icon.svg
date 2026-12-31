@@ -1,17 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Cosmic Vanguard starfighter icon">
   <defs>
-    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#00d4ff;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#005577;stop-opacity:1" />
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#1c4a9e"/>
+      <stop offset="100%" stop-color="#050814"/>
+    </radialGradient>
+    <linearGradient id="hull" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5fc"/>
+      <stop offset="50%" stop-color="#b4c0d8"/>
+      <stop offset="100%" stop-color="#5d6a86"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c9d3e6"/>
+      <stop offset="100%" stop-color="#6e7c9c"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e8fbff"/>
+      <stop offset="40%" stop-color="#4cc8ff"/>
+      <stop offset="100%" stop-color="#4cc8ff" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="100" fill="#111" />
-  <circle cx="256" cy="256" r="200" fill="none" stroke="#00d4ff" stroke-width="10" opacity="0.3"/>
-  <!-- Ship Body -->
-  <path d="M256 100 L320 350 L256 320 L192 350 Z" fill="url(#grad1)" />
-  <!-- Engines -->
-  <rect x="200" y="350" width="20" height="40" fill="#ff9900" />
-  <rect x="292" y="350" width="20" height="40" fill="#ff9900" />
-  <!-- Cockpit -->
-  <ellipse cx="256" cy="220" rx="15" ry="30" fill="#fff" opacity="0.8" />
+  <rect width="512" height="512" rx="100" fill="url(#bg)"/>
+  <g fill="#ffffff" opacity="0.7">
+    <circle cx="90" cy="110" r="2"/><circle cx="420" cy="90" r="2.5"/><circle cx="450" cy="300" r="1.8"/>
+    <circle cx="60" cy="330" r="2"/><circle cx="380" cy="430" r="1.6"/><circle cx="120" cy="440" r="2"/>
+  </g>
+  <g fill="url(#flame)">
+    <path d="M182 372 Q186 430 197 470 Q208 430 212 372 Z"/>
+    <path d="M300 372 Q304 430 315 470 Q326 430 330 372 Z"/>
+    <path d="M228 372 Q232 410 236 436 Q240 410 244 372 Z"/>
+    <path d="M268 372 Q272 410 276 436 Q280 410 284 372 Z"/>
+  </g>
+  <path d="M200 170 L70 290 L80 318 L190 312 L215 250 Z" fill="url(#wing)"/>
+  <path d="M312 170 L442 290 L432 318 L322 312 L297 250 Z" fill="url(#wing)"/>
+  <path d="M200 170 L70 290 L86 296 L206 184 Z" fill="#1f4fa8"/>
+  <path d="M312 170 L442 290 L430 295 L306 184 Z" fill="#193e87"/>
+  <rect x="186" y="280" width="22" height="92" rx="9" fill="#5c6880"/>
+  <rect x="304" y="280" width="22" height="92" rx="9" fill="#5c6880"/>
+  <ellipse cx="197" cy="366" rx="8" ry="6" fill="#5adcff"/>
+  <ellipse cx="315" cy="366" rx="8" ry="6" fill="#5adcff"/>
+  <rect x="132" y="236" width="12" height="84" rx="5" fill="#78849c"/>
+  <rect x="368" y="236" width="12" height="84" rx="5" fill="#78849c"/>
+  <path d="M256 52 C270 80 286 130 290 220 C292 280 288 330 272 372 L240 372 C224 330 220 280 222 220 C226 130 242 80 256 52 Z" fill="url(#hull)" stroke="#1a2236" stroke-width="3"/>
+  <path d="M256 60 L268 120 L268 180 L244 180 L244 120 Z" fill="#1f4fa8"/>
+  <ellipse cx="256" cy="190" rx="18" ry="40" fill="#38d8ff" stroke="#141a28" stroke-width="3"/>
+  <ellipse cx="250" cy="172" rx="6" ry="12" fill="#ffffff" opacity="0.85"/>
+  <path d="M256 272 L270 292 L260 288 L256 300 L252 288 L242 292 Z" fill="#f2c14e"/>
 </svg>
