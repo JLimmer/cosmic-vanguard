@@ -29,5 +29,11 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "grok-backup/**": false,
+      "backup/**": false
+    }
+  }
 }
